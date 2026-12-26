@@ -1,4 +1,4 @@
-package com.spring.tutorial.basicPolymorphism;
+package com.spring.tutorial;
 
 public class GetSelectedPhone {
   void getSelectedPhone(MobilePhone mobilePhone) {
