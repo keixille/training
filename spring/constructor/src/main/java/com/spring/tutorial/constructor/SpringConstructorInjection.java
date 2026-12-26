@@ -1,7 +1,7 @@
 package com.spring.tutorial.constructor;
 
 public class SpringConstructorInjection {
-    private int id;
+    private final int id;
     private final String name;
 
     public SpringConstructorInjection(int id, String name) {

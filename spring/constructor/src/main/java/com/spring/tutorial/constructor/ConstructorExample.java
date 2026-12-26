@@ -1,7 +1,7 @@
 package com.spring.tutorial.constructor;
 
 public class ConstructorExample {
-    private int id;
+    private final int id;
     private final String name;
 
     public ConstructorExample(int id, String name) {
