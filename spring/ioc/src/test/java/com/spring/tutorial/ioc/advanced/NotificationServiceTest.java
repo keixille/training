@@ -27,15 +27,14 @@ class NotificationServiceTest {
   }
 
   @ParameterizedTest
-  @CsvSource({
-          "emailNotificationService, Send from email",
-          "smsNotificationService, Send from sms"
-  })
+  @CsvSource({"emailNotificationService, Send from email", "smsNotificationService, Send from sms"})
   void shouldSendMessage(String beanName, String expectedFragment) {
-    String output = captureStdout(() -> {
-      NotificationService service = context.getBean(beanName, NotificationService.class);
-      service.sendMessage();
-    });
+    String output =
+        captureStdout(
+            () -> {
+              NotificationService service = context.getBean(beanName, NotificationService.class);
+              service.sendMessage();
+            });
 
     assertTrue(output.trim().contains(expectedFragment));
   }

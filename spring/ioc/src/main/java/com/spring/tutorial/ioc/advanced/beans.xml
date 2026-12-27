@@ -3,13 +3,13 @@
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
 http://www.springframework.org/schema/beans/spring-beans-3.0.xsd">
-    <bean id="emailSender" class="com.spring.tutorial.ioc.advanced.EmailSender" />
-    <bean id="smsSender" class="com.spring.tutorial.ioc.advanced.SmsSender" />
+    <bean id="emailSender" class="com.spring.tutorial.ioc.advanced.EmailSender"/>
+    <bean id="smsSender" class="com.spring.tutorial.ioc.advanced.SmsSender"/>
 
     <bean id="emailNotificationService" class="com.spring.tutorial.ioc.advanced.NotificationService">
-        <property name="sender" ref="emailSender" />
+        <property name="sender" ref="emailSender"/>
     </bean>
     <bean id="smsNotificationService" class="com.spring.tutorial.ioc.advanced.NotificationService">
-        <property name="sender" ref="smsSender" />
+        <property name="sender" ref="smsSender"/>
     </bean>
 </beans>
