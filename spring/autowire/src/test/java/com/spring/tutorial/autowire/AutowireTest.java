@@ -1,76 +1,121 @@
 package com.spring.tutorial.autowire;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
-import org.springframework.context.ApplicationContext;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.beans.factory.NoUniqueBeanDefinitionException;
+import org.springframework.beans.factory.UnsatisfiedDependencyException;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
 class AutowireTest {
 
-    @Test
-    void shouldShowOutputCorrectlyWhenAutowireByName() {
-        PrintStream originalOut = System.out;
-        ByteArrayOutputStream captured = new ByteArrayOutputStream();
+    private static final String BASE = "com/spring/tutorial/autowire/";
 
-        try {
-            System.setOut(new PrintStream(captured, true, StandardCharsets.UTF_8));
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("autowireCases")
+    void autowireResolvesExpectedOutput(
+            String name,
+            String xmlFile,
+            String beanName,
+            Consumer<Object> invoker,
+            String expectedOutput) {
+        String output =
+                captureStdout(() -> {
+                    try (var context = new ClassPathXmlApplicationContext(BASE + xmlFile)) {
+                        invoker.accept(context.getBean(beanName));
+                    }
+                });
 
-            ApplicationContext context =
-                    new ClassPathXmlApplicationContext(
-                            "com/spring/tutorial/autowire/beans-by-name.xml");
-            PlayInstrument playInstrument = (PlayInstrument) context.getBean("playInstrument");
-            playInstrument.playedInstrument();
-        } finally {
-            System.setOut(originalOut);
-        }
+        assertThat(output).isEqualTo(expectedOutput);
+    }
 
-        String output = captured.toString(StandardCharsets.UTF_8).trim();
-        assertEquals("Inside Piano", output);
+    static Stream<Arguments> autowireCases() {
+        return Stream.of(
+                Arguments.of(
+                        "byName",
+                        "beans-by-name.xml",
+                        "playInstrument",
+                        (Consumer<Object>) b -> ((PlayInstrument) b).playedInstrument(),
+                        "Inside Piano"),
+                Arguments.of(
+                        "byType",
+                        "beans-by-type.xml",
+                        "playInstrument",
+                        (Consumer<Object>) b -> ((PlayInstrument) b).playedInstrument(),
+                        "Inside Drum"),
+                Arguments.of(
+                        "annotationV1",
+                        "beans-by-annotation-v1.xml",
+                        "annotation",
+                        (Consumer<Object>) b -> ((AnnotationExampleV1) b).playedInstrument(),
+                        "Inside Drum"),
+                Arguments.of(
+                        "annotationV2",
+                        "beans-by-annotation-v2.xml",
+                        "annotation",
+                        (Consumer<Object>) b -> ((AnnotationExampleV2) b).playedInstrument(),
+                        "Inside Drum"),
+                Arguments.of(
+                        "primary",
+                        "beans-by-annotation-multiple-bean-primary.xml",
+                        "annotation",
+                        (Consumer<Object>) b -> ((AnnotationExampleV2) b).playedInstrument(),
+                        "Inside Piano"),
+                Arguments.of(
+                        "qualifier",
+                        "beans-by-annotation-multiple-bean-qualifier.xml",
+                        "annotation",
+                        (Consumer<Object>) b -> ((AnnotationQualifierExample) b).playedInstrument(),
+                        "Inside Piano"));
     }
 
     @Test
-    void shouldShowOutputCorrectlyWhenAutowireByType() {
-        PrintStream originalOut = System.out;
-        ByteArrayOutputStream captured = new ByteArrayOutputStream();
+    void autowireAnnotationMultipleBean() {
+        var ex =
+                assertThrows(
+                        UnsatisfiedDependencyException.class,
+                        () ->
+                                new ClassPathXmlApplicationContext(
+                                        BASE + "beans-by-annotation-multiple-bean.xml"));
 
-        try {
-            System.setOut(new PrintStream(captured, true, StandardCharsets.UTF_8));
+        assertThat(ex.getMessage())
+                .contains("Error creating bean with name 'annotation'", "instrument");
 
-            ApplicationContext context =
-                    new ClassPathXmlApplicationContext(
-                            "com/spring/tutorial/autowire/beans-by-type.xml");
-            PlayInstrument playInstrument = (PlayInstrument) context.getBean("playInstrument");
-            playInstrument.playedInstrument();
-        } finally {
-            System.setOut(originalOut);
-        }
-
-        String output = captured.toString(StandardCharsets.UTF_8).trim();
-        assertEquals("Inside Drum", output);
+        var cause = findNoUniqueCause(ex);
+        assertThat(cause)
+                .isNotNull()
+                .extracting(Throwable::getMessage)
+                .asString()
+                .contains("drum", "piano");
     }
 
-    @Test
-    void shouldShowOutputCorrectlyWhenAutowireAnnotation() {
+    private static String captureStdout(Runnable action) {
         PrintStream originalOut = System.out;
         ByteArrayOutputStream captured = new ByteArrayOutputStream();
-
-        try {
-            System.setOut(new PrintStream(captured, true, StandardCharsets.UTF_8));
-
-            ApplicationContext context =
-                    new ClassPathXmlApplicationContext(
-                            "com/spring/tutorial/autowire/beans-by-annotation.xml");
-            AnnotationExample annotation = (AnnotationExample) context.getBean("annotation");
-            annotation.playedInstrument();
+        try (PrintStream ps = new PrintStream(captured, true, StandardCharsets.UTF_8)) {
+            System.setOut(ps);
+            action.run();
         } finally {
             System.setOut(originalOut);
         }
+        return captured.toString(StandardCharsets.UTF_8).trim();
+    }
 
-        String output = captured.toString(StandardCharsets.UTF_8).trim();
-        assertEquals("Inside Drum", output);
+    private static NoUniqueBeanDefinitionException findNoUniqueCause(Throwable throwable) {
+        for (Throwable current = throwable; current != null; current = current.getCause()) {
+            if (current instanceof NoUniqueBeanDefinitionException ex) {
+                return ex;
+            }
+        }
+        return null;
     }
 }

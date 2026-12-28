@@ -11,5 +11,5 @@
     <context:annotation-config />
     <bean id="drum" class="com.spring.tutorial.autowire.Drum" />
     <bean id="annotation"
-        class="com.spring.tutorial.autowire.AnnotationExample" />
+        class="com.spring.tutorial.autowire.AnnotationExampleV1" />
 </beans>
