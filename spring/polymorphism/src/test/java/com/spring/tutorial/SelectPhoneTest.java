@@ -12,32 +12,32 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class SelectPhoneTest {
-  private final PrintStream standardOut = System.out;
-  private final ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
+    private final PrintStream standardOut = System.out;
+    private final ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
 
-  @BeforeEach
-  public void setUp() {
-    System.setOut(new PrintStream(outputStreamCaptor));
-  }
+    @BeforeEach
+    public void setUp() {
+        System.setOut(new PrintStream(outputStreamCaptor));
+    }
 
-  @AfterEach
-  public void tearDown() {
-    System.setOut(standardOut);
-  }
+    @AfterEach
+    public void tearDown() {
+        System.setOut(standardOut);
+    }
 
-  @ParameterizedTest
-  @MethodSource("selectPhoneArguments")
-  void testPolymorphism(MobilePhone mobilePhone, String expectedOutput) {
-    // WHEN
-    mobilePhone.show();
+    @ParameterizedTest
+    @MethodSource("selectPhoneArguments")
+    void testPolymorphism(MobilePhone mobilePhone, String expectedOutput) {
+        // WHEN
+        mobilePhone.show();
 
-    // THEN
-    assertThat(outputStreamCaptor.toString().trim()).isEqualTo(expectedOutput);
-  }
+        // THEN
+        assertThat(outputStreamCaptor.toString().trim()).isEqualTo(expectedOutput);
+    }
 
-  private static Stream<Arguments> selectPhoneArguments() {
-    return Stream.of(
-        Arguments.of(new Nexus4(), "Inside Nexus 4!"),
-        Arguments.of(new IPhone5S(), "Inside iPhone 5s!"));
-  }
+    private static Stream<Arguments> selectPhoneArguments() {
+        return Stream.of(
+                Arguments.of(new Nexus4(), "Inside Nexus 4!"),
+                Arguments.of(new IPhone5S(), "Inside iPhone 5s!"));
+    }
 }

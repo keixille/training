@@ -1,33 +1,35 @@
 package com.spring.tutorial.constructor;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 class SpringConstructorInjectionTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {
-            "com/spring/tutorial/constructor/beans-named.xml",
-            "com/spring/tutorial/constructor/beans-default.xml",
-            "com/spring/tutorial/constructor/beans-indexed.xml"
-    })
+    @ValueSource(
+            strings = {
+                "com/spring/tutorial/constructor/beans-named.xml",
+                "com/spring/tutorial/constructor/beans-default.xml",
+                "com/spring/tutorial/constructor/beans-indexed.xml"
+            })
     void shouldShowValuesCorrectly(String configLocation) {
-        String output = captureStdout(() -> {
-            try (ConfigurableApplicationContext context =
-                         new ClassPathXmlApplicationContext(configLocation)) {
-                SpringConstructorInjection bean =
-                        context.getBean("constructorInjection", SpringConstructorInjection.class);
-                bean.showValues();
-            }
-        });
+        String output =
+                captureStdout(() -> {
+                    try (ConfigurableApplicationContext context =
+                            new ClassPathXmlApplicationContext(configLocation)) {
+                        SpringConstructorInjection bean =
+                                context.getBean(
+                                        "constructorInjection", SpringConstructorInjection.class);
+                        bean.showValues();
+                    }
+                });
 
         assertEquals("Name is John id is 12", output.trim());
     }

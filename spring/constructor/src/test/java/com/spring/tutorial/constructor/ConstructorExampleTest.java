@@ -1,13 +1,12 @@
 package com.spring.tutorial.constructor;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class ConstructorExampleTest {
     private final PrintStream originalOut = System.out;
@@ -29,9 +28,6 @@ class ConstructorExampleTest {
         ConstructorExample cExample = new ConstructorExample(10, "Mike");
         cExample.showValues();
 
-        assertEquals(
-                "Name is Mike id is 10" + System.lineSeparator(),
-                outputStream.toString()
-        );
+        assertEquals("Name is Mike id is 10" + System.lineSeparator(), outputStream.toString());
     }
 }

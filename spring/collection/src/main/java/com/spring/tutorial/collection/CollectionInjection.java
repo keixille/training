@@ -17,7 +17,6 @@ public class CollectionInjection {
         this.integerList = integerList;
     }
 
-
     public Map<String, String> getMap() {
         return map;
     }

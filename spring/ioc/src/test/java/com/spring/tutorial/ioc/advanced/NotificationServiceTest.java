@@ -12,42 +12,45 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
 class NotificationServiceTest {
-  private static ClassPathXmlApplicationContext context;
+    private static ClassPathXmlApplicationContext context;
 
-  @BeforeAll
-  static void setUpAll() {
-    context = new ClassPathXmlApplicationContext("com/spring/tutorial/ioc/advanced/beans.xml");
-  }
-
-  @AfterAll
-  static void tearDownAll() {
-    if (context != null) {
-      context.close();
+    @BeforeAll
+    static void setUpAll() {
+        context = new ClassPathXmlApplicationContext("com/spring/tutorial/ioc/advanced/beans.xml");
     }
-  }
 
-  @ParameterizedTest
-  @CsvSource({"emailNotificationService, Send from email", "smsNotificationService, Send from sms"})
-  void shouldSendMessage(String beanName, String expectedFragment) {
-    String output =
-        captureStdout(
-            () -> {
-              NotificationService service = context.getBean(beanName, NotificationService.class);
-              service.sendMessage();
-            });
-
-    assertTrue(output.trim().contains(expectedFragment));
-  }
-
-  private static String captureStdout(Runnable action) {
-    PrintStream originalOut = System.out;
-    ByteArrayOutputStream captured = new ByteArrayOutputStream();
-    try (PrintStream captureStream = new PrintStream(captured, true, StandardCharsets.UTF_8)) {
-      System.setOut(captureStream);
-      action.run();
-    } finally {
-      System.setOut(originalOut);
+    @AfterAll
+    static void tearDownAll() {
+        if (context != null) {
+            context.close();
+        }
     }
-    return captured.toString(StandardCharsets.UTF_8);
-  }
+
+    @ParameterizedTest
+    @CsvSource({
+        "emailNotificationService, Send from email",
+        "smsNotificationService, Send from sms"
+    })
+    void shouldSendMessage(String beanName, String expectedFragment) {
+        String output =
+                captureStdout(() -> {
+                    NotificationService service =
+                            context.getBean(beanName, NotificationService.class);
+                    service.sendMessage();
+                });
+
+        assertTrue(output.trim().contains(expectedFragment));
+    }
+
+    private static String captureStdout(Runnable action) {
+        PrintStream originalOut = System.out;
+        ByteArrayOutputStream captured = new ByteArrayOutputStream();
+        try (PrintStream captureStream = new PrintStream(captured, true, StandardCharsets.UTF_8)) {
+            System.setOut(captureStream);
+            action.run();
+        } finally {
+            System.setOut(originalOut);
+        }
+        return captured.toString(StandardCharsets.UTF_8);
+    }
 }
